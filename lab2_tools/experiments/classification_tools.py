@@ -106,7 +106,13 @@ def make_tools(session):
         if classifier == "mlp" and not (1 <= len(hidden_layer_sizes) <= 3 and all(1 <= s <= 512 for s in hidden_layer_sizes)):
             return {"error": "hidden_layer_sizes must be 1 to 3 layers of 1 to 512 neurons each."}
 
-        X_train, X_test = workspace["matrices"][representation]
+        # Section 6 TF-IDF classifiers use original unigram features.
+        # Section 7 TF-IDF MLP uses unigram + bigram features.
+        if representation == "tfidf" and classifier != "mlp":
+            X_train, X_test = workspace["classification_matrices"]["tfidf"]
+        else:
+            X_train, X_test = workspace["matrices"][representation]
+
         y_train = workspace["train"]["emotion"].to_numpy()
         y_test = workspace["test"]["emotion"].to_numpy()
         is_sparse = workspace["manifest"]["representations"][representation]["kind"] == "sparse"

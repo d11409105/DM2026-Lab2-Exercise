@@ -80,12 +80,22 @@ def load_workspace(session) -> dict:
         "test": pd.read_csv(os.path.join(WORKSPACE_DIR, manifest["frames"]["test"])),
         "matrices": {},
         "tfidf_vectorizer": joblib.load(os.path.join(WORKSPACE_DIR, manifest["tfidf_vectorizer"])),
+        "tfidf_classifier_vectorizer": joblib.load(
+            os.path.join(WORKSPACE_DIR, manifest["tfidf_classifier_vectorizer"])
+        ),
+        "classification_matrices": {},
         "word2vec": KeyedVectors.load(os.path.join(WORKSPACE_DIR, manifest["word2vec_vectors"])),
         "master_results": pd.read_csv(os.path.join(WORKSPACE_DIR, manifest["master_results"])),
         "minilm_model": None,  # loaded on the first MiniLM query, not before
     }
     for name, spec in manifest["representations"].items():
         workspace["matrices"][name] = (_load_matrix(spec["train"]), _load_matrix(spec["test"]))
+
+    for name, spec in manifest["classification_matrices"].items():
+        workspace["classification_matrices"][name] = (
+            _load_matrix(spec["train"]),
+            _load_matrix(spec["test"])
+        )
 
     session.artifacts["lab2_workspace"] = workspace
     return workspace
